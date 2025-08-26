@@ -12,16 +12,16 @@ Enter the following command and press **`"Enter"`**. You can copy commands from 
 
 <img width="793" height="817" alt="Screenshot (8150)" src="https://github.com/user-attachments/assets/4e7e17a5-ead1-40b1-bb37-3ad2e6fe5b1f" />
 
-### 4. Copy repository **`reone`**.
-Copy command and press **`"Enter"`**:
+### 4. Download repository **`reone`**.
+Copy the following command and press **`"Enter"`**:
 
 _`git clone https://github.com/modawan/reone`_
 
 <img width="1198" height="432" alt="Screenshot (8159)" src="https://github.com/user-attachments/assets/e70bcde4-625e-4326-9fd9-ef9a51fd0e21" />
 
 
-### 5. Copy repository **`VCPkg`**.
-Then enter another command and press **`"Enter"`**:
+### 5. Download repository **`vcpkg`**.
+Enter another command and press **`"Enter"`**:
 
 _`git clone https://github.com/microsoft/vcpkg`_
 
@@ -35,7 +35,9 @@ _`curl -OL https://github.com/Kitware/CMake/releases/download/v4.1.0/cmake-4.1.0
 
 <img width="1262" height="404" alt="Screenshot (8166)" src="https://github.com/user-attachments/assets/97ba3da2-4043-45d1-b443-6608c8259341" />
 
-_`unzip cmake-4.1.0-windows-x86_64.zip and delete zip file`_
+_`unzip cmake-4.1.0-windows-x86_64.zip`_
+
+After unzip is done, you can delete the zip file.
 
 <img width="866" height="398" alt="Screenshot (8168)" src="https://github.com/user-attachments/assets/ba9fa2ab-f5a8-489f-b136-3f5d54e23dba" />
 
@@ -44,7 +46,7 @@ _`mv cmake-4.1.0-windows-x86_64 cmake`_
 <img width="798" height="404" alt="Screenshot (8169)" src="https://github.com/user-attachments/assets/bdb5782d-9031-45c2-a174-9f59fa04e395" />
 
 
-### 7. Now we need to setup **`VCPkg`**. 
+### 7. Setup **`VCPkg`**. 
 Enter the following commands:
 
 _`export VCPKG_ROOT="$PWD/vcpkg"`_
@@ -56,14 +58,14 @@ _`bootstrap-vcpkg.sh`_
 <img width="823" height="524" alt="Screenshot (8171)" src="https://github.com/user-attachments/assets/bced09ed-6cb3-4116-a701-9d03142f2837" />
 
 
-### 8. To install all build dependencies.
+### 8. Install all build dependencies.
 Use the following command.  It is one long line. Insert it and press Enter:
 
 _`vcpkg/vcpkg install --triplet x64-windows boost-algorithm boost-endian boost-format boost-functional boost-program-options glm sdl2 glew openal-soft libmad ffmpeg wxwidgets gtest`_
 
 <img width="759" height="415" alt="Screenshot (8172)" src="https://github.com/user-attachments/assets/aeb0c36f-5d86-4fee-b8e5-9296e3dba458" />
 
-### 9. Then run **`CMake`**.
+### 9. Run **`CMake`**.
 
 _`cmake/bin/cmake -B reone/build -S reone -DCMAKE_TOOLCHAIN_FILE="$PWD/vcpkg/scripts/buildsystems/vcpkg.cmake"`_
 
