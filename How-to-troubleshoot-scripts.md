@@ -1,0 +1,112 @@
+# How to troubleshoot scripts
+
+Scripts play a major role in how the game is implemented, and a lot of issues are tied directly to a particular script. For example, if a cutscene does not trigger, then most likely the corresponding script is broken. If enemy AI looses track of the player - the AI script is broken. Finding and understanding these scripts is crucial to being able to fix such problems.
+
+Let's take [issue #15](https://github.com/modawan/reone/issues/15) as an example, and see how to find the root cause of it.
+
+First we need to identify how it is supposed to work. The movie is should to start after a dialog with the escape pod on Endar Spire second level. For a dialog to have any side-effects, there must be a script tied to that dialog. We have two ways to find it:
+
+1.  Examine dialog files.
+2.  Log all script runs and check scripts that look suspicious.
+
+Option (1) is good when a script is triggered by a dialog. Some scripts are tied to events on objects (e.g. onDeath, onUsed, onEnter). Examine the corresponding object to find these scripts.
+
+Option (2) works only if a script is actually executed. If it does not trigger for some reason, it will not be logged.
+
+# Dialog files
+
+Dialog files are stored in the corresponding module file. In reone toolkit, open `modules/end_m01ab_s.rim` and find the right dialog.
+
+Open `end_pod.dlg`. There we have a list of entries that help identify the dialog ("this is the last escape pod"), and a list of replies.  Both entries and replies can trigger scripts. We know that the last reply is supposed to trigger the movie and transition to Taris, and sure enough - reply 1 have a "Script" property set to `k_pend_pod01`.
+
+# Logging
+
+Open the launcher and enable Script channel with Debug severity. Play the game until you trigger the bug, shutdown the game and examine `engine.log` file in the bin directory.
+
+There you can find all script runs and instructions that were executed. It is quite verbose, so we need to filter for "[global] Run" to find all scripts runs:
+
+```
+    ...
+    DEBUG [main][global] Run 'k_zon_catalog': Offset=000d, Caller:%1139285:440
+    DEBUG [main][global] Run 'k_def_percept01': Offset=000d, Caller:%1139517:384, LastPerceived:%1139518:371, LastPerceptionHeard:%1139519:1, LastPerceptionInaudible:%1139520:0, LastPerceptionSeen:%1139521:0, LastPerceptionVanished:%1139522:1
+    DEBUG [main][global] Run 'k_ai_master': Offset=000d, Caller:%1139583:384, ScriptVar:%1139584:1002, Caller:%1139517:384, LastPerceived:%1139518:371, LastPerceptionHeard:%1139519:1, LastPerceptionInaudible:%1139520:0, LastPerceptionSeen:%1139521:0, LastPerceptionVanished:%1139522:1
+    DEBUG [main][global] Run 'k_def_percept01': Offset=000d, Caller:%1139966:384, LastPerceived:%1139967:380, LastPerceptionHeard:%1139968:1, LastPerceptionInaudible:%1139969:0, LastPerceptionSeen:%1139970:0, LastPerceptionVanished:%1139971:1
+    DEBUG [main][global] Run 'k_ai_master': Offset=000d, Caller:%1140032:384, ScriptVar:%1140033:1002, Caller:%1139966:384, LastPerceived:%1139967:380, LastPerceptionHeard:%1139968:1, LastPerceptionInaudible:%1139969:0, LastPerceptionSeen:%1139970:0, LastPerceptionVanished:%1139971:1
+    DEBUG [main][global] Run 'k_pend_pod01': Offset=000d, Caller:%1140415:407
+    DEBUG [main][global] Run 'k_scene_start': Offset=000d, Caller:%1140424:474, EnteringObject:%1140425:18
+    DEBUG [main][global] Run 'k_scene_start': Offset=006f, Caller:%1140424:475, EnteringObject:%1140425:18
+    DEBUG [main][global] Run 'k_scene_start': Offset=004e, Caller:%1140424:18, EnteringObject:%1140425:18
+    DEBUG [main][global] Run 'k_tall': Offset=000d, Caller:%1140451:475
+    ...
+```
+Here we have some zone scripts, generic scripts for perception checks, AI scripts. However, `k_pend_pod01` script stands out, because we switch a scene right after it.
+
+# Find script source
+
+Clearly, `k_pend_pod01` script is supposed to play the movie and it does not. Let's find the script first.
+
+There are two places to look:
+
+-   `data/scripts.bif` for generic scripts and scripts that are used in multiple modules.
+-   `modules/*.rim` for all scripts specific to a particular module.
+
+In case of `k_pend_pod01`, we can find it in `modules/end_m01ab_s.rim/`
+
+Most of generic scripts also have an NSS file with the original source code, which is much easier to read. In case of modules, however, there is usually no NSS files there, so we have to use NCS instead.
+
+# NCS scripts
+
+Open `modules/end_m01ab_s.rim/k_pend_pod01.ncs`:
+
+```
+    JSR loc_00000015
+    RETN
+    loc_00000015:
+    CONSTS ""
+    CONSTS ""
+    CONSTS ""
+    CONSTS ""
+    CONSTS ""
+    CONSTS "01c"
+    CONSTS ""
+    CONSTS "STUNT_00"
+    ACTION StartNewModule, 8
+    RETN
+```
+
+Let's analyze the script line by line:
+
+-   `JSR loc_00000015` is a Jump to Sub Routine. Once the subroutine returns, execute the next instruction, which is a `RETN` (Return) instruction that terminates the script.
+
+-   Subroutine starts at `loc_00000015` label.
+
+-   `CONSTS` pushes a value to the stack. We have 8 of them, so we should have 8 strings on the stack: `STUNT_00`, an empty string, `01c` and 5 more empty strings.
+
+-   `ACTION StartNewModule, 8` is an instruction to call a built-in routine and use 8 values from the stack as arguments.
+
+-   `RETN` returns from the subroutine.
+
+So the script calls `StartNewModule("STUNT_00", "", "01c", "", "", "", "", "")` routine, and then returns.
+
+# Built-in routines
+
+All built-in routines are documented in nwscript.nss, which you can find via the reon toolkit in `data/scripts.bif/nwscript.nss`:
+
+```
+    // 509: Shut down the currently loaded module and start a new one (moving all
+    // currently-connected players to the starting point.
+    void StartNewModule(string sModuleName, string sWayPoint="", string sMovie1="", string sMovie2="", string sMovie3="", string sMovie4="", string sMovie5="", string sMovie6="");
+```
+
+`StartNewModule` has 8 parameters, but nwscript.nss does not explain what it is supposed to do with them. Here we have to guess:
+
+-   `sModuleName` is the module to start.
+-   `sWayPoint` is a name of a waypoint object there to use as a starting location.
+-   `sMovie` seems to be a sequence of up to 6 movies to play.
+
+`StartNewModule` is implemented in [script/routine/impl/main.cpp](https://github.com/modawan/reone/blob/8c96c60bc504c4e6f6bd367da50ca6988aca98a9/src/libs/game/script/routine/impl/main.cpp#L4139):
+it starts a new module, but does not handle `sMovie` parameters as it should. In order to fix [issue #15](https://github.com/modawan/reone/issues/15), we have to add movie playback to `StartNewModule`.
+
+# Notes
+
+- NWNLexicon is a great resource on how built-in routines are supposed to work. It describes Neverwinter Nights, so some routines in KOTOR may be different or unique. For example, [StartNewModule](https://nwnlexicon.com/index.php/StartNewModule) has only 1 argument there.
