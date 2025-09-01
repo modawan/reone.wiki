@@ -51,9 +51,9 @@ There are two places to look for it:
 -   `data/scripts.bif` for generic scripts and scripts that are used in multiple modules.
 -   `modules/*.rim` for all scripts specific to a particular module.
 
-In case of `k_pend_pod01`, we can find it in `modules/end_m01ab_s.rim/`
+There are two modules for Endar Spire: `end_m01aa` for the first level, and `end_m01ab` for the second level. The movie should play at the end of the second level, so we have to look into `modules/end_m01ab_s.rim/`. We can find `k_pend_pod01.ncs` script there.
 
-Most of generic scripts also have an NSS file with the original source code, which is much easier to read. In case of modules, however, there is usually no NSS files there, so we have to use NCS instead.
+Most of generic scripts also have an NSS file with the original source code, which is much easier to read. In case of modules, however, there is usually no NSS files there, so we have to use NCS files instead.
 
 # NCS scripts
 
