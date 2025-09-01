@@ -1,10 +1,8 @@
-# How to troubleshoot scripts
-
 Scripts play a major role in how the game is implemented, and a lot of issues are tied directly to a particular script. For example, if a cutscene does not trigger, then most likely the corresponding script is broken. If enemy AI looses track of the player - the AI script is broken. Finding and understanding these scripts is crucial to being able to fix such problems.
 
 Let's take [issue #15](https://github.com/modawan/reone/issues/15) as an example, and see how to find the root cause of it.
 
-First we need to identify how it is supposed to work. The movie is should to start after a dialog with the escape pod on Endar Spire second level. For a dialog to have any side-effects, there must be a script tied to that dialog. We have two ways to find it:
+First we need to identify how it is supposed to work. The movie should to start after a dialog with the escape pod on Endar Spire second level. For a dialog to have any side-effects, there must be a script tied to that dialog. We have two ways to find this script:
 
 1.  Examine dialog files.
 2.  Log all script runs and check scripts that look suspicious.
@@ -21,7 +19,10 @@ Open `end_pod.dlg`. There we have a list of entries that help identify the dialo
 
 # Logging
 
-Open the launcher and enable Script channel with Debug severity. Play the game until you trigger the bug, shutdown the game and examine `engine.log` file in the bin directory.
+Open the launcher and enable Script channel with Debug severity.
+![launcher-log-scripts](https://github.com/user-attachments/assets/7f832727-8f9e-41c7-9d37-81da5d9d606e)
+
+Play the game until you trigger the bug, shutdown the game and examine `engine.log` file in the bin directory.
 
 There you can find all script runs and instructions that were executed. It is quite verbose, so we need to filter for "[global] Run" to find all scripts runs:
 
@@ -39,13 +40,13 @@ There you can find all script runs and instructions that were executed. It is qu
     DEBUG [main][global] Run 'k_tall': Offset=000d, Caller:%1140451:475
     ...
 ```
-Here we have some zone scripts, generic scripts for perception checks, AI scripts. However, `k_pend_pod01` script stands out, because we switch a scene right after it.
+Here we have some zone scripts (`k_zon_catalog`), generic scripts for perception checks (`k_def_percept01`), AI scripts (`k_ai_master`). However, `k_pend_pod01` script stands out, because we switch a scene via `k_scene_start` right after `k_pend_pod01` is done. We know that the movie is supposed to play after a dialog with the escape pod and before we switch to Taris, so `k_pend_pod01` must be the script that does this.
 
 # Find script source
 
-Clearly, `k_pend_pod01` script is supposed to play the movie and it does not. Let's find the script first.
+Clearly, `k_pend_pod01` script is supposed to play the movie and it does not. Let's find this script and see what it does.
 
-There are two places to look:
+There are two places to look for it:
 
 -   `data/scripts.bif` for generic scripts and scripts that are used in multiple modules.
 -   `modules/*.rim` for all scripts specific to a particular module.
@@ -80,7 +81,7 @@ Let's analyze the script line by line:
 
 -   Subroutine starts at `loc_00000015` label.
 
--   `CONSTS` pushes a value to the stack. We have 8 of them, so we should have 8 strings on the stack: `STUNT_00`, an empty string, `01c` and 5 more empty strings.
+-   `CONSTS` pushes a string value to the stack. We have 8 CONSTS instructions of them, so we should have 8 strings on the stack: `STUNT_00`, an empty string, `01c` and 5 more empty strings.
 
 -   `ACTION StartNewModule, 8` is an instruction to call a built-in routine and use 8 values from the stack as arguments.
 
@@ -106,6 +107,8 @@ All built-in routines are documented in nwscript.nss, which you can find via the
 
 `StartNewModule` is implemented in [script/routine/impl/main.cpp](https://github.com/modawan/reone/blob/8c96c60bc504c4e6f6bd367da50ca6988aca98a9/src/libs/game/script/routine/impl/main.cpp#L4139):
 it starts a new module, but does not handle `sMovie` parameters as it should. In order to fix [issue #15](https://github.com/modawan/reone/issues/15), we have to add movie playback to `StartNewModule`.
+
+This concludes the troubleshooting process: we started with a bug description, and now we know exactly what is broken in the game engine and how to fix the problem.
 
 # Notes
 
