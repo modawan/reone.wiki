@@ -113,3 +113,5 @@ This concludes the troubleshooting process: we started with a bug description, a
 # Notes
 
 - NWNLexicon is a great resource on how built-in routines are supposed to work. It describes Neverwinter Nights, so some routines in KOTOR may be different or unique. For example, [StartNewModule](https://nwnlexicon.com/index.php/StartNewModule) has only 1 argument there.
+
+- [NWScript Basics](http://www.nynaeve.net/Skywing/nwn2/documentation/ncs.html) article describes the virtual machine and the instruction set for Neverwinter Nights II, but it matches KOTOR as well.
