@@ -5,6 +5,20 @@ their descriptions and examples of use. Note that console commands are
 meant to be used only for debugging. Names and parameters may change
 in the future, new commands may supersede old ones, etc.
 
+## `addfeat`
+Parameters: `feat`
+
+Add a feat to the selected creature or the party leader. This command
+does not respect feat requirements on stat, level, or other feats and
+always adds the given feat. Feat is a number matching `enum class
+FeatType` from
+[types.h](https://github.com/modawan/reone/blob/master/include/reone/game/types.h):
+PowerAttack is 28, PowerBlast is 29, etc.
+
+Example: `addfeat 29`
+
+See also [`removefeat`](#removefeat) command.
+
 ## `additem`
 Parameters: `item_tpl [size]`
 
@@ -13,6 +27,19 @@ selected object, or the party leader. If `size` is provided, the
 command adds a stack of `size` items.
 
 Example: `additem g_i_progspike01 100` - add 100 Computer Spikes.
+
+## `addspell`
+Parameters: `spell`
+
+Add a spell (force power) to the selected creature or the party
+leader. Spell is a number and it should match `enum class SpellType`
+from
+[types.h](https://github.com/modawan/reone/blob/master/include/reone/game/types.h):
+DrainLife is 15, Fear is 16, etc.
+
+Example: `addspell 15`
+
+See also [`removespell`](#removespell) command.
 
 ## `autoskipenable`
 Parameters: `1|0`
@@ -137,6 +164,30 @@ omitted here for brevity. See `Game::consoleProfessionalTools` in
 [game.cpp](https://github.com/modawan/reone/blob/master/src/libs/game/game.cpp)
 for more details.
 
+## `removefeat`
+Parameters: `feat`
+
+Remove a given feat from the selected creature or the party leader.
+Feat is a number matching `enum class FeatType` from
+[types.h](https://github.com/modawan/reone/blob/master/include/reone/game/types.h):
+PowerAttack is 28, PowerBlast is 29, etc.
+
+Example: `removefeat 29`.
+
+See also [`addfeat`](#addfeat) command.
+
+## `removespell`
+Parameters: `spell`
+
+Remove a given spell from the selected creature or the party leader.
+Spell is a number and it should match `enum class SpellType` from
+[types.h](https://github.com/modawan/reone/blob/master/include/reone/game/types.h):
+DrainLife is 15, Fear is 16, etc.
+
+Example: `removespell 15`
+
+See also [`addspell`](#addspell) command.
+
 ## `runscript`
 Parameters: `resref [kind:value ...]`
 
@@ -178,6 +229,16 @@ object.
 
 Example: `selectobjectbytag bastila`
 
+## `setability`
+Parameters: `ability value`
+
+Set ability score of the selected creature or the party
+leader. Ability is a number matching `enum class Ability` from
+[types.h](https://github.com/modawan/reone/blob/master/include/reone/game/types.h):
+Strength is 0, Dexterity is 1, etc.
+
+Example: `setability 1 14`
+
 ## `setfaction`
 Parameters: `number`
 
@@ -188,13 +249,23 @@ for a complete list, but the following are typical factions to set: 1
 for Hostile, 2 for Friendly, and 5 for Neutral.
 
 ## `setposition`
-Parameters: x y z
+Parameters: `x y z`
 
 Change position of the selected creature or the party leader to X, Y,
 Z world coordinates. The easiest way to find coordinates in game is to
 position a creature there and use [`info`](#info) command.
 
 Example: `setposition 10 15.5 0`
+
+## `setskill`
+Parameters: `skill value`
+
+set skill rank of the selected creature or the party leader. Skill is
+a number matching `enum class SkillType` from
+[types.h](https://github.com/modawan/reone/blob/master/include/reone/game/types.h):
+ComputerUse is 0, Demolitions is 1, etc.
+
+Example: `setskill 1 14`
 
 ## `showaabb`
 Parameters: `1|0`
