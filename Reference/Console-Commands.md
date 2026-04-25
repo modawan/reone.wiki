@@ -77,6 +77,17 @@ Example: `autoskipreplies 1 0 2` - select reply number 1 as the next
 reply, then leave the next for the player to pick, then select reply
 number 2.
 
+## `closedoor`
+Parameters: `[triggerer_id]`
+
+Close a selected door. There is no in-game way to select an opened door, so use
+[`selectobjectbyid`](#selectobjectbyid) or
+[`selectobjectbytag`](#selectobjectbytag) commands to select a door first. There
+is no support for `onClose` scripts yet, so `triggerer_id` does nothing and can
+be omitted.
+
+See also [`opendoor`](#opendoor) command.
+
 ## `givexp`
 Parameters: `amount`
 
@@ -147,6 +158,23 @@ according to their type: strings, booleans, numbers, locations.
 List script local variables and their values for the selected object
 or the party leader. Values are printed according to their type:
 booleans, numbers.
+
+## `opendoor`
+Parameters: `[triggerer_id]`
+
+Bypass any prerequisites and open a selected door. Optional `triggerer_id`
+parameter allows to specify an argument for the corresponding `onOpen`
+script. If `triggerer_id` is invalid (for example, 0 or 1) `onOpen` script is
+not invoked. If `triggerer_id` is not specified, `onOpen` script is called for
+the party leader.
+
+Example: `opendoor 42` - open a door and trigger `opOpen` for a creature with ID
+42.
+
+Note: you can select a door with [`selectobjectbytag`](#selectobjectbytag)
+command.
+
+See also [`closedoor`](#closedoor) command.
 
 ## `playanim`
 Parameters: `anim_name`
