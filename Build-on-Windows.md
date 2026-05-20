@@ -61,7 +61,7 @@ _`bootstrap-vcpkg.sh`_
 ### 8. Install all build dependencies.
 Use the following command.  It is one long line. Insert it and press Enter:
 
-_`vcpkg/vcpkg install --triplet x64-windows boost-algorithm boost-endian boost-format boost-functional boost-program-options glm sdl2 glew openal-soft libmad ffmpeg wxwidgets gtest`_
+_`vcpkg/vcpkg install --triplet x64-windows boost-algorithm boost-endian boost-format boost-functional boost-program-options boost-json glm sdl2 glew openal-soft libmad ffmpeg wxwidgets gtest`_
 
 <img width="759" height="415" alt="run vcpkg install" src="https://github.com/user-attachments/assets/aeb0c36f-5d86-4fee-b8e5-9296e3dba458" />
 
