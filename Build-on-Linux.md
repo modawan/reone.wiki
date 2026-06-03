@@ -9,6 +9,12 @@ sudo apt install --no-install-recommends -y \
   libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev
 ```
 
+### Fedora
+```
+sudo dnf group install "Development Tools"
+sudo dnf install cmake boost-devel SDL3-devel glew-devel openal-soft-devel libmad-devel gmock-devel gtest-devel wxGTK3-devel ffmpeg-free-devel
+```
+
 ## 2. Download repository **`reone`**
 ```
 git clone https://github.com/modawan/reone
